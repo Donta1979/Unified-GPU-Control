@@ -31,7 +31,6 @@ jobs:
           cp target/release/lact dist/ugc-package/ugc
           cp res/io.github.Donta1979.UnifiedGPUControl.desktop dist/ugc-package/
           cp res/io.github.Donta1979.UnifiedGPUControl.png dist/ugc-package/
-          cp res/io.github.Donta1979.UnifiedGPUControl.svg dist/ugc-package/
 
       - name: Upload Ubuntu executable
         uses: actions/upload-artifact@v4
@@ -83,7 +82,6 @@ jobs:
           cp target/release/lact dist/ugc-package/ugc
           cp res/io.github.Donta1979.UnifiedGPUControl.desktop dist/ugc-package/
           cp res/io.github.Donta1979.UnifiedGPUControl.png dist/ugc-package/
-          cp res/io.github.Donta1979.UnifiedGPUControl.svg dist/ugc-package/
 
       - name: Upload Fedora executable
         uses: actions/upload-artifact@v4
