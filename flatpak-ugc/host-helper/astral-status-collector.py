@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone read-only Astral Guard status publisher for UGC."""
+"""Standalone read-only Astral Guard status collector for UGC."""
 
 import glob
 import json
@@ -7,7 +7,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import time
 from pathlib import Path
 
@@ -18,13 +17,6 @@ GUARD_CANDIDATES = [
     "/usr/local/bin/astral-guard",
     "/usr/bin/astral-guard",
 ]
-
-OUTPUT = (
-    Path.home()
-    / ".var/app"
-    / APP_ID
-    / "data/astral-status.json"
-)
 
 def run(args, timeout=12):
     try:
@@ -149,48 +141,8 @@ def collect():
     }
 
 
-def publish(data):
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-
-    fd, temporary = tempfile.mkstemp(
-        prefix=".astral-status-",
-        suffix=".tmp",
-        dir=OUTPUT.parent,
-    )
-
-    try:
-        with os.fdopen(fd, "w") as stream:
-            json.dump(data, stream)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-
-        os.chmod(temporary, 0o600)
-        os.replace(temporary, OUTPUT)
-
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-
 def main():
-    try:
-        data = collect()
-    except Exception as error:
-        data = {
-            "schema_version": 1,
-            "generated_at": int(time.time()),
-            "all_ok": False,
-            "checks": [],
-            "error": str(error),
-        }
-
-    publish(data)
-
-    print(
-        "PASS: Status snapshot published"
-        if data["all_ok"]
-        else "WARNING: Status snapshot reports incomplete protection"
-    )
+    print(json.dumps(collect()))
 
 if __name__ == "__main__":
     main()

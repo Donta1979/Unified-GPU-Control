@@ -151,6 +151,78 @@ fn set_value_option(content: &str, key: &str, value: &str) -> String {
     format!("{}\n", lines.join("\n"))
 }
 
+// Native MangoHud RGB values; no changes to MangoHud itself.
+const TEXT_COLORS: &[(&str, &str)] = &[
+    ("text_color", "General text"),
+    ("gpu_color", "GPU"),
+    ("cpu_color", "CPU"),
+    ("vram_color", "VRAM"),
+    ("ram_color", "RAM"),
+];
+const DIMMER_MARKER: &str = "# UGC text dimmer: ";
+
+fn rgb(value: &str) -> Option<u32> {
+    let value = value.trim();
+    if value.len() != 6 || !value.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    u32::from_str_radix(value, 16).ok()
+}
+
+fn dim_rgb(color: u32, level: u32) -> String {
+    let factor = 100 - level.min(100) * 95 / 100;
+    let channel = |shift: u32| {
+        let c = (color >> shift) & 255;
+        if c == 0 { 0 } else { ((c * factor + 50) / 100).max(1) }
+    };
+    format!("{:02X}{:02X}{:02X}", channel(16), channel(8), channel(0))
+}
+
+fn text_dimmer_state(content: &str) -> (String, u32) {
+    let current = config_value(content, "text_color").unwrap_or("FFFFFF");
+    // Restore the undimmed color only if the actual setting still matches.
+    // External configuration editors therefore take precedence.
+    for line in content.lines().rev() {
+        if let Some(marker) = line.strip_prefix(DIMMER_MARKER) {
+            if let Some((base, level)) = marker.split_once(' ') {
+                if let (Some(base_rgb), Ok(level)) = (rgb(base), level.parse::<u32>()) {
+                    if level <= 100 && dim_rgb(base_rgb, level).eq_ignore_ascii_case(current) {
+                        return (base.to_owned(), level);
+                    }
+                }
+            }
+            break;
+        }
+    }
+    (current.to_owned(), 0)
+}
+
+fn write_text_dimmer(content: &str, base: u32, level: u32) -> String {
+    let clean = content.lines().filter(|line| !line.starts_with(DIMMER_MARKER))
+        .collect::<Vec<_>>().join("\n");
+    let mut result = set_value_option(&clean, "text_color", &dim_rgb(base, level));
+    if level != 0 {
+        result.push_str(&format!("{DIMMER_MARKER}{base:06X} {level}\n"));
+    }
+    result
+}
+
+#[cfg(test)]
+mod color_tests {
+    use super::*;
+    #[test]
+    fn dimmer_round_trip_and_external_edit() {
+        assert_eq!(dim_rgb(0xffffff, 0), "FFFFFF");
+        assert_eq!(dim_rgb(0xffffff, 100), "0D0D0D");
+        let content = write_text_dimmer("fps_limit=60\n", 0xabcdef, 75);
+        assert_eq!(text_dimmer_state(&content), ("ABCDEF".into(), 75));
+        assert_eq!(text_dimmer_state(&set_value_option(&content, "text_color", "123456")), ("123456".into(), 0));
+        assert!(write_text_dimmer(&content, 0xabcdef, 0).contains("text_color=ABCDEF"));
+        assert!(content.contains("fps_limit=60"));
+        assert!(rgb("invalid").is_none());
+    }
+}
+
 const POSITIONS: &[&str] = &[
     "top-left",
     "top-center",
@@ -374,6 +446,45 @@ pub fn make_mango_osd_page() -> gtk::Box {
     limiter_note.set_wrap(true);
     limiter_note.set_xalign(0.0);
     root.append(&limiter_note);
+
+    let appearance = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let colors_button = gtk::MenuButton::new();
+    colors_button.set_label("OSD text colors");
+    let popup = gtk::Popover::new();
+    let color_grid = gtk::Grid::new();
+    color_grid.set_row_spacing(6);
+    color_grid.set_column_spacing(10);
+    color_grid.set_margin_top(10);
+    color_grid.set_margin_bottom(10);
+    color_grid.set_margin_start(10);
+    color_grid.set_margin_end(10);
+    let (base_text, initial_dim) = text_dimmer_state(&initial);
+    let mut color_entries = Vec::new();
+    for (index, &(key, label)) in TEXT_COLORS.iter().enumerate() {
+        let entry = gtk::Entry::new();
+        entry.set_width_chars(9);
+        entry.set_placeholder_text(Some("Default"));
+        entry.set_text(if key == "text_color" { &base_text } else {
+            config_value(&initial, key).unwrap_or("")
+        });
+        color_grid.attach(&gtk::Label::new(Some(label)), 0, index as i32, 1, 1);
+        color_grid.attach(&entry, 1, index as i32, 1, 1);
+        color_entries.push((key, entry));
+    }
+    let hint = gtk::Label::new(Some("RGB hex, e.g. FFFFFF. Save to apply."));
+    color_grid.attach(&hint, 0, TEXT_COLORS.len() as i32, 2, 1);
+    popup.set_child(Some(&color_grid));
+    colors_button.set_popover(Some(&popup));
+    appearance.append(&colors_button);
+    appearance.append(&gtk::Label::new(Some("HDR text dimmer")));
+    let dimmer = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
+    dimmer.set_hexpand(true);
+    dimmer.set_value(initial_dim as f64);
+    dimmer.set_tooltip_text(Some("General text only: left = original, right = very dim. Save to apply."));
+    appearance.append(&dimmer);
+    root.append(&appearance);
+    let color_baseline = Rc::new(RefCell::new((base_text, initial_dim,
+        color_entries.iter().map(|(_, e)| e.text().to_string()).collect::<Vec<_>>())));
 
     let actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let save = gtk::Button::with_label("Save MangoHud settings");
@@ -746,6 +857,9 @@ pub fn make_mango_osd_page() -> gtk::Box {
         let y_spin = y_spin.clone();
         let opacity_spin = opacity_spin.clone();
         let fps_limit_entry = fps_limit_entry.clone();
+        let color_entries = color_entries.clone();
+        let dimmer = dimmer.clone();
+        let color_baseline = color_baseline.clone();
         save.connect_clicked(move |_| {
             let mut content = read_config()
                 .filter(|(p, _)| !p.starts_with("/etc/"))
@@ -787,11 +901,26 @@ pub fn make_mango_osd_page() -> gtk::Box {
                 content = set_value_option(&content, "fps_limit", &normalized);
             }
 
+            let values = color_entries.iter().map(|(_, e)| e.text().trim().to_owned()).collect::<Vec<_>>();
+            let level = dimmer.value() as u32;
+            let baseline = color_baseline.borrow();
+            for (index, (key, _)) in color_entries.iter().enumerate() {
+                if values[index] == baseline.2[index] && (index != 0 || level == baseline.1) {
+                    continue;
+                }
+                let Some(color) = rgb(&values[index]) else {
+                    feedback.set_text("Enter six hexadecimal RGB digits for each changed color.");
+                    return;
+                };
+                content = if index == 0 { write_text_dimmer(&content, color, level) }
+                    else { set_value_option(&content, key, &format!("{color:06X}")) };
+            }
+            drop(baseline);
             match save_mangohud(&content) {
-                Ok(path) => feedback.set_text(&format!(
-                    "Saved: {}. Restart or reload MangoHud in the game to see changes.",
-                    path.display()
-                )),
+                Ok(path) => {
+                    *color_baseline.borrow_mut() = (values[0].clone(), level, values);
+                    feedback.set_text(&format!("Saved: {}. Restart or reload MangoHud in the game to see changes.", path.display()));
+                },
                 Err(err) => feedback.set_text(&format!("Save failed; check permissions: {err}")),
             }
         });
@@ -804,6 +933,9 @@ pub fn make_mango_osd_page() -> gtk::Box {
         let y_spin = y_spin.clone();
         let opacity_spin = opacity_spin.clone();
         let fps_limit_entry = fps_limit_entry.clone();
+        let color_entries = color_entries.clone();
+        let dimmer = dimmer.clone();
+        let color_baseline = color_baseline.clone();
         reload.connect_clicked(move |_| {
             let content = read_config().map(|(_, c)| c).unwrap_or_default();
             for (key, toggle) in toggles.borrow().iter() {
@@ -811,6 +943,12 @@ pub fn make_mango_osd_page() -> gtk::Box {
             }
             load_position(&content, &position_select, &x_spin, &y_spin, &opacity_spin);
             fps_limit_entry.set_text(config_value(&content, "fps_limit").unwrap_or(""));
+            let (base, level) = text_dimmer_state(&content);
+            for (key, entry) in &color_entries {
+                entry.set_text(if *key == "text_color" { &base } else { config_value(&content, key).unwrap_or("") });
+            }
+            dimmer.set_value(level as f64);
+            *color_baseline.borrow_mut() = (base, level, color_entries.iter().map(|(_, e)| e.text().to_string()).collect());
             feedback.set_text("Settings reloaded from disk; no files changed.");
         });
     }

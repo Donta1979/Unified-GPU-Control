@@ -56,6 +56,7 @@ Available controls depend on the GPU, driver, and LACT daemon.
 
 ### MangoHud
 - Graphical configuration for supported MangoHud options.
+- Native FPS limiter, OSD text colors and general-text HDR dimmer.
 - Convenient access to in-game monitoring settings.
 
 MangoHud must be installed and available to the system.
@@ -63,7 +64,7 @@ MangoHud must be installed and available to the system.
 ### ASUS ROG Astral Guard / Sense Pin
 - Power connector monitoring on compatible ASUS ROG Astral hardware.
 - Per-pin current and voltage readings when supported.
-- Visibility into driver, sensor, and guard service status.
+- On-demand driver, sensor, and guard service status while UGC is open.
 - Integration with independently running Astral Guard protection.
 
 **Important:** UGC is not a substitute for the independent emergency shutdown service. Always verify that Astral Guard is operational outside the graphical application.
@@ -91,6 +92,14 @@ Follow the installer prompts.
 The installer handles the UGC Flatpak installation and checks for an existing installation. Some supporting components may require additional installation or authorization.
 
 **Release candidate status:** Installation detection and identical-version handling have been tested on Bazzite. Fresh installations, upgrades, and missing-dependency scenarios still require validation before a final stable release.
+
+## Commands and shortcuts
+
+See the in-app About dialog for the command reference. Launch the Flatpak with `flatpak run io.github.Donta1979.UnifiedGPUControl`. For command-line access, use `flatpak run --command=ugc io.github.Donta1979.UnifiedGPUControl cli --help`.
+
+Steam launch options: `mangohud %command%`. For a native game from a terminal: `mangohud GAME`. MangoHud must be available in the game's environment.
+
+UGC shortcuts: Ctrl+, (Preferences), Ctrl+G (Historical Graphs), Ctrl+P (Process Monitor), Ctrl+Q (Quit).
 
 ## Requirements
 
@@ -154,6 +163,6 @@ For ASUS ROG Astral systems, the independent Astral Guard service and emergency 
 
 ## Contributing
 
-Bug reports, reproducible issues, suggestions, and pull requests are welcome.
+Bug reports, reproducible issues, suggestions, and pull requests are welcome at the [UGC issue tracker](https://github.com/Donta1979/Unified-GPU-Control/issues). For upstream LACT reference material, see [the documentation index](docs/Navigation.md).
 
 Please include your Linux distribution, GPU, driver version, and relevant logs when reporting technical issues.

@@ -226,6 +226,7 @@ fi
 
 echo
 echo "[4/5] Unified GPU Control"
+UGC_UPDATED=0
 
 if flatpak info --user "$APP_ID" >/dev/null 2>&1; then
     echo "UGC is already installed for this user."
@@ -245,8 +246,10 @@ if flatpak info --user "$APP_ID" >/dev/null 2>&1; then
     if [[ "$INSTALLED_COMMIT" == "$BUNDLE_COMMIT" ]]; then
         echo "OK: This exact UGC version is already installed."
         echo "No update necessary."
+        UGC_UPDATED=1
     elif ask "A different bundled version was detected. Install/update UGC?"; then
         flatpak install --user --or-update --bundle "$BUNDLE"
+        UGC_UPDATED=1
     else
         echo "Existing installation preserved."
     fi
@@ -257,6 +260,7 @@ elif flatpak info --system "$APP_ID" >/dev/null 2>&1; then
 else
     if ask "Install Unified GPU Control?"; then
         flatpak install --user --or-update --bundle "$BUNDLE"
+        UGC_UPDATED=1
     else
         echo "UGC installation skipped."
     fi
@@ -265,34 +269,20 @@ fi
 echo
 echo "===== UGC Astral status integration ====="
 
-HELPER_DIR="$SCRIPT_DIR/host-helper"
-
-if [[ -f "$HELPER_DIR/astral-status-publisher.py" ]] &&
-   [[ -f "$HELPER_DIR/systemd/ugc-astral-status.service" ]] &&
-   [[ -f "$HELPER_DIR/systemd/ugc-astral-status.timer" ]]; then
-
-    mkdir -p "$HOME/.local/libexec" "$HOME/.config/systemd/user"
-
-    install -m 755 \
-        "$HELPER_DIR/astral-status-publisher.py" \
-        "$HOME/.local/libexec/ugc-astral-status-publisher"
-
-    install -m 644 \
-        "$HELPER_DIR/systemd/ugc-astral-status.service" \
-        "$HOME/.config/systemd/user/ugc-astral-status.service"
-
-    install -m 644 \
-        "$HELPER_DIR/systemd/ugc-astral-status.timer" \
-        "$HOME/.config/systemd/user/ugc-astral-status.timer"
-
+# Retire only UGC's obsolete user-level publisher after installing this build.
+if [[ "$UGC_UPDATED" == 1 ]]; then
+    for unit in ugc-astral-status.timer ugc-astral-status.service; do
+        if systemctl --user cat "$unit" >/dev/null 2>&1; then
+            systemctl --user stop "$unit"
+            systemctl --user disable "$unit"
+        fi
+    done
+    rm -f -- "$HOME/.config/systemd/user/ugc-astral-status.timer" \
+        "$HOME/.config/systemd/user/ugc-astral-status.service" \
+        "$HOME/.local/libexec/ugc-astral-status-publisher" \
+        "$HOME/.var/app/$APP_ID/data/astral-status.json"
     systemctl --user daemon-reload
-    systemctl --user enable --now ugc-astral-status.timer
-    systemctl --user start ugc-astral-status.service
-
-    echo "OK: UGC Astral status publisher installed."
-else
-    echo "NOTICE: UGC Astral status publisher not configured."
-    echo "The existing Astral Guard Manager and packaged helper files are required."
+    echo "OK: Obsolete UGC status publisher retired; independent Astral Guard untouched."
 fi
 
 echo

@@ -88,10 +88,6 @@ jobs:
           cp installer/verify-astral-release.py dist/release/verify-astral-release.py
           cp installer/ugc-astral-provision.py dist/release/ugc-astral-provision.py
           python3 dist/release/verify-astral-release.py dist/release/astral-v1.8
-          mkdir -p dist/release/host-helper/systemd
-          cp flatpak-ugc/host-helper/astral-status-publisher.py dist/release/host-helper/
-          cp flatpak-ugc/host-helper/systemd/ugc-astral-status.service dist/release/host-helper/systemd/
-          cp flatpak-ugc/host-helper/systemd/ugc-astral-status.timer dist/release/host-helper/systemd/
           cp dist/Unified-GPU-Control-v1.8-x86_64.flatpak dist/release/
           cp README.md dist/release/README.md
           cp RELEASE-NOTES-v1.8.md dist/release/RELEASE-NOTES-v1.8.md

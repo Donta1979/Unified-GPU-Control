@@ -281,10 +281,9 @@ impl relm4::SimpleComponent for SoftwarePage {
             daemon_version.push_str("-embedded");
         }
         if let Some(commit) = &system_info.version.commit {
-            let daemon_commit_link = format!("{REPO_URL}/commit/{commit}");
             write!(
                 daemon_version,
-                " (commit <a href=\"{daemon_commit_link}\">{commit}</a>)"
+                " (commit {commit})"
             )
             .unwrap();
         }

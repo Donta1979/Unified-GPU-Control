@@ -8,14 +8,12 @@ body:
       label: Checklist
       description:
       options:
-        - label: The problem is not listed in the [hardware support matrix](https://github.com/ilya-zlobintsev/LACT/wiki/Hardware-Support) as a known limitation. Examples of known driver-side issues are fans not turning on with a custom curve on RDNA3/4 and missing fan control on laptops.
+        - label: I checked the UGC README and existing UGC issues.
           required: true
-        - label: I've included a [debug snapshot](https://github.com/ilya-zlobintsev/LACT?tab=readme-ov-file#reporting-issues) if the issue is related to hardware configuration
-          required: true
-        - label: I've checked that the issue still happens in the latest [development build](https://github.com/ilya-zlobintsev/lact?tab=readme-ov-file#development-builds).
-          required: true
-        - label: I have read the AI policy in [CONTRIBUTING.md](https://github.com/ilya-zlobintsev/LACT/blob/master/docs/CONTRIBUTING.md).
-          required: true
+        - label: I checked upstream hardware limitations if this concerns GPU controls.
+          required: false
+        - label: I reviewed any diagnostic snapshot for private information before attaching it.
+          required: false
 
   - type: textarea
     id: description
@@ -33,7 +31,8 @@ body:
       label: System info
       description: Information about your system
       value: |
-        - LACT version:
+        - UGC version:
+        - LACT daemon version:
         - GPU model:
         - Kernel version:
         - Distribution:

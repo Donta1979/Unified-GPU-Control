@@ -1,4 +1,6 @@
-Welcome to the LACT wiki!
+# Upstream LACT reference documentation
+
+These inherited documents describe LACT, not UGC installation or release procedures. For UGC-specific instructions, see the [UGC README](../README.md). Upstream links and attribution are retained intentionally.
 
 - [Hardware support](./Hardware-Support.md)
 - [Frequently asked questions](./Frequently-asked-questions.md)

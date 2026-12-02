@@ -204,21 +204,16 @@ fn status(label: &gtk::Label, text: &str, color: &str) {
     label.set_text(text);
     label.add_css_class(color);
 }
-// Testing16: read-only host Astral Guard status.
-// Development integration only; public release requires a restricted host interface.
+// Read-only host collection; no persistent snapshot or background publisher.
 fn host_astral_status() -> Result<serde_json::Value, String> {
-    // Flatpak's HOME is its private application directory.
-    // The host publisher writes into this application's data directory.
-    let home =
-        std::env::var("HOME").map_err(|e| format!("Cannot determine application home: {e}"))?;
-
-    let path = std::env::var("XDG_DATA_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from(home).join("data"))
-        .join("astral-status.json");
-
-    let content =
-        fs::read(&path).map_err(|e| format!("Cannot read Astral status snapshot: {e}"))?;
+    let output = host_command("/usr/bin/timeout", &[
+        "12s", "/usr/bin/python3", "-c",
+        include_str!("../../../../flatpak-ugc/host-helper/astral-status-collector.py"),
+    ]).output().map_err(|e| format!("Cannot collect Astral status: {e}"))?;
+    if !output.status.success() {
+        return Err(format!("Astral status collection failed: {}", output.status));
+    }
+    let content = output.stdout;
 
     let result: serde_json::Value =
         serde_json::from_slice(&content).map_err(|e| format!("Invalid Astral status JSON: {e}"))?;
@@ -816,7 +811,7 @@ exit 1"#;
     overall.set_xalign(0.0);
     root.append(&overall);
     let grid = gtk::Grid::new();
-    grid.set_column_spacing(12);
+    grid.set_column_spacing(20);
     grid.set_row_spacing(12);
     let mut pins = Vec::new();
     for i in 0..6 {
@@ -886,7 +881,10 @@ exit 1"#;
     disclaimer.set_xalign(0.0);
     disclaimer.add_css_class("dim-label");
     root.append(&disclaimer);
+    let pin_page = root.downgrade();
     let refresh_pins = move || {
+        let Some(page) = pin_page.upgrade() else { return glib::ControlFlow::Break; };
+        if !page.is_mapped() { return glib::ControlFlow::Continue; }
         if let Some(dir) = sensor_dir() {
             let mut complete = true;
             let mut warning = false;
@@ -977,7 +975,7 @@ exit 1"#;
         critical_only,
     ];
 
-    let (tx, rx) = mpsc::channel::<Result<serde_json::Value, String>>();
+    let (tx, rx) = mpsc::sync_channel::<Result<serde_json::Value, String>>(1);
 
     let request_pending = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
 
@@ -985,8 +983,11 @@ exit 1"#;
 
     let refresh_checks = {
         let request_pending = request_pending.clone();
+        let check_page = root.downgrade();
 
         move || {
+            let Some(page) = check_page.upgrade() else { return glib::ControlFlow::Break; };
+            if !page.is_mapped() { return glib::ControlFlow::Continue; }
             use std::sync::atomic::Ordering;
 
             if request_pending.swap(true, Ordering::AcqRel) {
@@ -998,7 +999,7 @@ exit 1"#;
 
             thread::spawn(move || {
                 let result = host_astral_status();
-                let _ = tx.send(result);
+                let _ = tx.try_send(result);
                 pending.store(false, Ordering::Release);
             });
 
@@ -1009,7 +1010,10 @@ exit 1"#;
     refresh_checks();
     glib::timeout_add_seconds_local(5, refresh_checks);
 
+    let result_page = root.downgrade();
     glib::timeout_add_local(Duration::from_millis(200), move || {
+        let Some(page) = result_page.upgrade() else { return glib::ControlFlow::Break; };
+        if !page.is_mapped() { return glib::ControlFlow::Continue; }
         match rx.try_recv() {
             Ok(Ok(result)) => {
                 let checks = result["checks"].as_array();

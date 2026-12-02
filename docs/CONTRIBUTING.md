@@ -29,7 +29,7 @@ Do not make others to talk to a bot, or force them to understand blocks of LLM-g
 
 ## Overview
 
-LACT is entirely written in Rust, but depends on several C libraries. See [README](../README.md#building-from-source) for the list.
+LACT is entirely written in Rust, but depends on several C libraries. See [README](LACT-Original-README.md#building-from-source) for the list.
 
 For development builds, it is enough to simply run `cargo build`, `make` is not necessary. 
 

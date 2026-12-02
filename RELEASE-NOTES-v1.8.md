@@ -14,11 +14,12 @@ Built on the open-source LACT project, UGC aims to make powerful GPU controls an
 
 ### MangoHud
 - Graphical configuration for supported MangoHud overlay options.
+- Native FPS limiter, compact OSD color controls and general-text HDR dimmer.
 - Convenient management of in-game performance monitoring preferences.
 
 ### ASUS ROG Astral Guard / Sense Pin
 - Per-pin current and voltage monitoring on compatible ASUS ROG Astral graphics cards.
-- Driver, sensor, and protection service status.
+- On-demand driver, sensor, and protection service status, replacing the redundant UGC status publisher.
 - Integration with independent Astral Guard emergency protection.
 
 The independent Astral Guard emergency shutdown mechanism must remain operational regardless of whether UGC is open.

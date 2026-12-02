@@ -37,6 +37,23 @@ impl relm4::Component for AboutDialog {
             ],
             set_copyright: "UGC integration © 2026 Donta1979; LACT © 2023 Ilya Zlobintsev and contributors. Third-party components retain their respective copyrights.",
             set_website: REPO_URL,
+            set_issue_url: &format!("{REPO_URL}/issues"),
+            set_release_notes: r#"<p>Commands and shortcuts</p>
+<p>Launch UGC: flatpak run io.github.Donta1979.UnifiedGPUControl</p>
+<p>For CLI commands use flatpak run --command=ugc io.github.Donta1979.UnifiedGPUControl followed by the arguments below. Native builds use ugc directly.</p>
+<ul>
+<li>--help; gui --help; cli --help</li>
+<li>gui [--log-level LEVEL] [--tcp-address ADDRESS]</li>
+<li>cli [--gpu-id ID] list (alias list-gpus), info, stats, snapshot</li>
+<li>cli [--gpu-id ID] power-limit [get | set LIMIT]</li>
+<li>cli profile [list | get | set NAME]</li>
+<li>cli profile auto-switch [get | enable | disable]</li>
+<li>cli [--gpu-id ID] detach | reattach</li>
+<li>daemon (native service use only; do not start a second daemon)</li>
+</ul>
+<p>UGC shortcuts: Ctrl+, Preferences; Ctrl+G Historical Graphs; Ctrl+P Process Monitor; Ctrl+Q Quit. Vulkan feature window: Esc or Ctrl+W closes the window.</p>
+<p>MangoHud launch commands (host): Steam launch options: mangohud %command%; terminal: mangohud GAME; OpenGL fallback: mangohud --dlsym GAME; Vulkan environment option: MANGOHUD=1 %command% (Steam).</p>
+<p>MangoHud defaults: Right Shift+F12 toggles overlay; Right Shift+F11 changes position; Left Shift+F4 cycles FPS limits; Left Shift+F2 toggles logging; Left Shift+F1 reloads configuration. Installed versions and custom key bindings may differ.</p>"#,
             set_license_type: gtk::License::MitX11,
         }
     }
