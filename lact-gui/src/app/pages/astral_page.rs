@@ -960,8 +960,14 @@ exit 1"#;
         }
         glib::ControlFlow::Continue
     };
-    refresh_pins();
-    glib::timeout_add_seconds_local(2, refresh_pins);
+    let refresh_pins = std::rc::Rc::new(refresh_pins);
+    {
+        let refresh = refresh_pins.clone();
+        root.connect_map(move |_| {
+            refresh();
+        });
+    }
+    glib::timeout_add_seconds_local(2, move || refresh_pins());
 
     // Testing16: asynchronous host verification with stale-result handling.
     let check_labels = [
@@ -1007,8 +1013,14 @@ exit 1"#;
         }
     };
 
-    refresh_checks();
-    glib::timeout_add_seconds_local(5, refresh_checks);
+    let refresh_checks = std::rc::Rc::new(refresh_checks);
+    {
+        let refresh = refresh_checks.clone();
+        root.connect_map(move |_| {
+            refresh();
+        });
+    }
+    glib::timeout_add_seconds_local(5, move || refresh_checks());
 
     let result_page = root.downgrade();
     glib::timeout_add_local(Duration::from_millis(200), move || {

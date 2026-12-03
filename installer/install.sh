@@ -274,7 +274,9 @@ if [[ "$UGC_UPDATED" == 1 ]]; then
     for unit in ugc-astral-status.timer ugc-astral-status.service; do
         if systemctl --user cat "$unit" >/dev/null 2>&1; then
             systemctl --user stop "$unit"
-            systemctl --user disable "$unit"
+            if [[ "$unit" == ugc-astral-status.timer ]]; then
+                systemctl --user disable "$unit"
+            fi
         fi
     done
     rm -f -- "$HOME/.config/systemd/user/ugc-astral-status.timer" \

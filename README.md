@@ -1,6 +1,8 @@
-# Unified GPU Control (UGC) v1.8
+# Unified GPU Control (UGC) v1.8.0
 
 **GPU management, monitoring, and supported hardware protection in one Linux application.**
+
+Designed for Linux users, including gamers transitioning from Windows who want a familiar alternative to MSI Afterburner or ASUS GPU Tweak III.
 
 Unified GPU Control brings together three useful tools in a single graphical interface:
 
@@ -56,15 +58,20 @@ Available controls depend on the GPU, driver, and LACT daemon.
 
 ### MangoHud
 - Graphical configuration for supported MangoHud options.
-- Native FPS limiter, OSD text colors and general-text HDR dimmer.
+- Compact native FPS limiter (0 disables the limit).
+- Custom OSD text colors and HDR dimmer.
+- Overlay positioning, background opacity and viewport preview.
 - Convenient access to in-game monitoring settings.
 
-MangoHud must be installed and available to the system.
+MangoHud must be installed and available in the game's environment.
+
+Some NVIDIA temperature readings, including VRAM and hotspot temperatures, may be unavailable in MangoHud. Supported readings remain available through LACT in UGC.
 
 ### ASUS ROG Astral Guard / Sense Pin
 - Power connector monitoring on compatible ASUS ROG Astral hardware.
 - Per-pin current and voltage readings when supported.
-- On-demand driver, sensor, and guard service status while UGC is open.
+- On-demand driver, sensor, and guard service status while the Astral page is visible.
+- Live UGC status readings are handled in RAM instead of redundant persistent status logging, avoiding unnecessary SSD writes.
 - Integration with independently running Astral Guard protection.
 
 **Important:** UGC is not a substitute for the independent emergency shutdown service. Always verify that Astral Guard is operational outside the graphical application.
@@ -76,9 +83,9 @@ MangoHud must be installed and available to the system.
 
 ## Installation
 
-UGC v1.8 is being prepared as a Linux x86_64 release.
+UGC is packaged for Linux x86_64.
 
-1. Download the release archive from the GitHub Releases page when available.
+1. Download the release archive from the [GitHub Releases page](https://github.com/Donta1979/Unified-GPU-Control/releases).
 2. Extract the archive.
 3. Open a terminal in the extracted directory.
 4. Run:
@@ -91,7 +98,7 @@ Follow the installer prompts.
 
 The installer handles the UGC Flatpak installation and checks for an existing installation. Some supporting components may require additional installation or authorization.
 
-**Release candidate status:** Installation detection and identical-version handling have been tested on Bazzite. Fresh installations, upgrades, and missing-dependency scenarios still require validation before a final stable release.
+Existing installations and supporting components are checked by the installer. Always verify independent Astral Guard protection after installation or an operating system update.
 
 ## Commands and shortcuts
 
@@ -133,9 +140,9 @@ UGC is a free, open-source project built on the work of other developers.
 
 ## Project Status
 
-**Version:** 1.8 release candidate
+**Version:** 1.8.0
 
-The current focus is final installation validation, packaging verification, documentation, and release preparation.
+See the GitHub Releases page for published builds and release status.
 
 Some hardware-specific features require compatible devices and supporting software. Features shown in screenshots may not be available on every system.
 
@@ -159,7 +166,7 @@ GPU tuning and power-related changes can affect system stability and hardware op
 
 UGC displays information from supporting tools and services but cannot guarantee protection against hardware faults.
 
-For ASUS ROG Astral systems, the independent Astral Guard service and emergency shutdown mechanism must be installed, enabled, and verified separately. Closing UGC must not be relied upon to start or maintain those protections.
+For ASUS ROG Astral systems, the independent Astral Guard service and emergency shutdown mechanism must be installed, enabled, and verified separately. Astral Guard protection operates independently of the UGC interface and must remain operational when UGC is closed.
 
 ## Contributing
 

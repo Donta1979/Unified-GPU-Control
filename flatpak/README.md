@@ -1,3 +1,5 @@
+> **Upstream LACT reference:** This document describes the original LACT Flatpak, not UGC installation or removal procedures. For UGC installation, see the [UGC README](../README.md).
+
 # Flatpak information
 
 LACT is available as a Flatpak package. 
