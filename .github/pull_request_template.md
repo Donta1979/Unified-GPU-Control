@@ -1,7 +1,9 @@
 ## Description
 
-<!-- Provide an explanation of the changes. -->
+<!-- Explain the changes and how they were tested. -->
 
-## Checklist 
+## Checklist
 
-- [ ] I have read the AI policy in [CONTRIBUTING.md](https://github.com/ilya-zlobintsev/LACT/blob/master/docs/CONTRIBUTING.md).
+- [ ] Existing functionality and upstream attribution are preserved.
+- [ ] Relevant tests and verification results are described.
+- [ ] Independent hardware protection is not weakened.
