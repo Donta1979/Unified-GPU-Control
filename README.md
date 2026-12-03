@@ -12,6 +12,35 @@ Unified GPU Control brings together three useful tools in a single graphical int
 
 UGC is an independent, community-developed application built upon the open-source LACT project.
 
+## All-in-One GPU Management for Linux Gaming
+
+Unified GPU Control (UGC) is a free, open-source GPU management, overclocking, undervolting, hardware monitoring and gaming performance utility for Linux.
+
+Designed for PC gamers, hardware enthusiasts, overclockers and Windows users transitioning to Linux, UGC provides a familiar alternative to the workflows offered by MSI Afterburner, ASUS GPU Tweak III, EVGA Precision X1 and RivaTuner Statistics Server (RTSS).
+
+UGC combines established Linux GPU management technologies into one graphical application, reducing the need to switch between multiple tools while gaming.
+
+### Key Benefits
+
+- AMD Radeon and NVIDIA GeForce GPU management through LACT.
+- GPU overclocking, undervolting, power limits and fan control on supported hardware.
+- Real-time GPU monitoring, including temperatures, clock speeds, utilization and power consumption.
+- GPU hotspot and VRAM temperature monitoring where supported.
+- MangoHud graphical configuration, in-game FPS monitoring and FPS limiting.
+- Custom performance overlay colors and unified HDR OSD brightness adjustment.
+- ASUS ROG Astral 12V-2x6 power connector monitoring and independent emergency protection integration.
+- Astral Guard protection verification and supported recovery following Linux kernel updates.
+- System tray support for convenient access while gaming.
+- Reduced application memory usage and unnecessary persistent status logging.
+
+Hardware-specific capabilities depend on the GPU, graphics driver and supporting software.
+
+### Download UGC v1.8.0 Stable
+
+**[Download Unified GPU Control for Linux x86_64](https://github.com/Donta1979/Unified-GPU-Control/releases/tag/V1.8.0)**
+
+[View all releases](https://github.com/Donta1979/Unified-GPU-Control/releases) | [Report an issue](https://github.com/Donta1979/Unified-GPU-Control/issues)
+
 ## Screenshots
 
 ### Hardware Information
@@ -80,6 +109,83 @@ Some NVIDIA temperature readings, including VRAM and hotspot temperatures, may b
 - Settings export and import.
 - Linux Flatpak packaging.
 - UGC application branding and desktop launcher.
+
+## Development and Test Hardware
+
+Unified GPU Control was developed and tested on modern enthusiast-grade PC gaming hardware, including NVIDIA Blackwell graphics, AMD Ryzen X3D processors, PCIe Gen5 storage and an HDR1000 gaming display.
+
+| Component | Development Hardware |
+| --- | --- |
+| Graphics Card | ASUS ROG Astral NVIDIA GeForce RTX 5090 OC Edition |
+| GPU Architecture | NVIDIA Blackwell |
+| Processor | AMD Ryzen 9 9850X3D |
+| Motherboard | ASUS ROG Crosshair X870E Dark Hero |
+| Memory | G.SKILL Trident Z5 Royal Neo 48GB DDR5-6000 CL26 |
+| Primary Storage | WD_BLACK SN8100 4TB PCIe Gen5 NVMe SSD |
+| Power Supply | ASUS ROG Thor II 1200W Platinum |
+| CPU Cooling | ASUS ROG Ryujin III 360 ARGB |
+| Chassis | ASUS ROG Hyperion |
+| Display | ASUS ROG Swift PG35VQ |
+| Display Specifications | 3440x1440 Ultrawide, 200Hz maximum, HDR1000 |
+| Operating System | Bazzite Linux |
+| Desktop Environment | KDE Plasma |
+| Display Protocol | Wayland |
+| Graphics Driver | NVIDIA Open Kernel Modules |
+
+Development focuses on real-world Linux gaming, modern GPU architectures, high-performance hardware, HDR gaming and enthusiast GPU management.
+
+This is the primary development and testing configuration, not a minimum system requirement. UGC supports other compatible AMD and NVIDIA graphics cards through its underlying technologies.
+
+## Performance and Resource Efficiency
+
+UGC v1.8.0 Stable improves application responsiveness and reduces unnecessary resource consumption.
+
+Measured on the development Bazzite system with the graphical interface running under comparable conditions:
+
+| Measurement | RAM Usage |
+| --- | ---: |
+| Previous UGC build | 268.7 MB |
+| UGC v1.8.0 Stable | 149 MB |
+| Memory saved | 119.7 MB |
+| Measured reduction | Approximately 44.5% |
+
+Actual memory usage will vary depending on hardware, software and application state.
+
+Redundant UGC-specific persistent status logging has been removed. Live status information is collected on demand and handled in RAM, avoiding unnecessary continuous diagnostic writes to SSDs.
+
+Existing upstream services retain their intended functionality, including independent Astral Guard hardware protection when the UGC graphical interface is closed.
+
+## HDR Gaming and MangoHud Performance Overlays
+
+Performance monitoring overlays can appear excessively bright on HDR gaming displays.
+
+UGC provides a unified HDR OSD dimmer that adjusts multiple MangoHud overlay text colors together, eliminating the need to individually adjust every color when reducing overlay brightness.
+
+Individual color customization remains available.
+
+This provides convenient control over overlay readability during SDR and HDR gaming without changing the game's graphical settings or the display's HDR calibration.
+
+## ASUS ROG Astral and RTX 5090 Hardware Protection
+
+Modern high-performance graphics cards introduce additional hardware monitoring requirements beyond conventional GPU temperature and fan monitoring.
+
+For compatible ASUS ROG Astral graphics cards, UGC integrates Astral Guard and Sense Pin monitoring, providing graphical access to supported individual 12V-2x6 connector pin readings and hardware protection status.
+
+Linux operating system and kernel updates can disrupt externally installed kernel modules. UGC includes protection verification and supported recovery mechanisms designed to identify missing or incompatible Astral monitoring components.
+
+Existing Astral Guard installations are preserved rather than forcibly replaced.
+
+Emergency warnings and shutdown protection remain the responsibility of the independent Astral Guard services, not the UGC graphical interface.
+
+## Linux Gaming Compatibility and Testing
+
+UGC is primarily developed and tested on Bazzite Linux with KDE Plasma and NVIDIA graphics.
+
+The project also includes automated Fedora and Ubuntu build checks. Successful builds do not constitute full runtime compatibility certification for those distributions.
+
+Stable release testing on the development system included GPU monitoring, MangoHud configuration, FPS limiting, HDR dimming, system tray operation and independent Astral Guard service operation following a reboot.
+
+Fresh-system installation across multiple distributions and deliberate emergency shutdown activation have not yet been independently validated.
 
 ## Installation
 
