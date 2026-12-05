@@ -179,6 +179,8 @@ Emergency warnings and shutdown protection remain the responsibility of the inde
 
 ## Linux Gaming Compatibility and Testing
 
+**December 4, 2026:** UGC v1.8.0 Stable successfully passed Bazzite operating system update testing and remained fully functional following the update.
+
 UGC is primarily developed and tested on Bazzite Linux with KDE Plasma and NVIDIA graphics.
 
 The project also includes automated Fedora and Ubuntu build checks. Successful builds do not constitute full runtime compatibility certification for those distributions.
