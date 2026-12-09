@@ -262,6 +262,10 @@ UGC builds upon existing open-source projects and components.
 - **MangoHud**: https://github.com/flightlessmango/MangoHud
 - **Astral Guard / Astral hardware monitoring:** Integration with the corresponding hardware monitoring and protection components.
 
+AI-Assisted Development
+
+UGC was developed with AI assistance under human direction, with human review, hardware testing, and validation. The application itself does not require or use generative AI during operation.
+
 UGC is an independent derivative of LACT and is not an official LACT release.
 
 The original LACT license and copyright notice are preserved in `LICENSE`. The original project README is retained in `docs/LACT-Original-README.md`.
